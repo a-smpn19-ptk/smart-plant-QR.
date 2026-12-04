@@ -173,7 +173,7 @@ const actCard=(a,c)=>`<div class="panel">${gal(a,c)}${c?((a.videos||[]).length?`
 const actSec=()=>`<h3 style="margin:8px 0;color:#7c3aed">🌟 Aktivitas Adiwiyata</h3>${S.acts.length?sortA().slice(0,3).map(a=>actCard(a,1)).join('')+'<a class="btn g" href="#/aktivitas">Lihat semua aktivitas</a>':(S.actsReady?'<div class="panel">Belum ada aktivitas. Guru dapat menambahkannya lewat Mode Guru.</div>':'<div class="panel">⏳ Memuat aktivitas...</div>')}`;
 const aktivitas=()=>`<h3 style="margin-bottom:8px;color:#7c3aed">🌟 Aktivitas Adiwiyata</h3>${S.acts.length?sortA().map(a=>actCard(a)).join(''):'<div class="panel">Belum ada aktivitas.</div>'}`;
 function home(){const n=S.plants.length,tot=S.plants.reduce((s,p)=>s+(p.jumlah||1),0),j=new Set(S.plants.map(p=>p.jenis)).size,fk=S.plants.filter(p=>p.fakta),f=fk.length?fk[Math.floor(Math.random()*fk.length)]:null;
-return `<div class="hero" style="${S.site.photo?`background-image:url(${th(S.site.photo,1000)})`:''}"><div><h2>🌱 Kenali Tanaman di Sekitarmu</h2></div></div>
+return `<div class="hero" style="${S.site.photo?`background-image:url(${th(S.site.photo,1000)})`:''}"><div><h2>yuk scan dan rawat tanaman di sekolah kita</h2></div></div>
 <div class="stats"><div class="stat s1"><b>🌳 ${n}</b>Tanaman</div><div class="stat s2"><b>🏷️ ${j}</b>Jenis</div><div class="stat s3"><b>🌲 ${tot}</b>Seluruhnya (jumlah tanaman di sekolah)</div></div>
 <div class="panel fact"><h3>✨ Fakta Menarik</h3>${f?`<p><b>${esc(f.nama)}</b>: ${esc(f.fakta)}</p>`:'<p>Belum ada fakta. Tambahkan tanaman pertama untuk memulai.</p>'}<br><button class="btn w" onclick="route()">🔄 Fakta lainnya</button></div>${actSec()}`}
 
@@ -212,9 +212,9 @@ if(f)d.foto=await up(f,700);
 id?await API.upd(id,d):await API.add({...d,likes:0,views:0});
 toast('Tersimpan ✅');await load();location.hash=id?'#/tanaman/'+id:'#/koleksi'}
 
-// ===== Mode Guru =====
+// ===== Admin =====
 function guru(){if(S.admin)return location.hash='#/guru';
-modal(`<h3 style="color:#7c3aed">🔐 Mode Guru</h3><br><input id="lu" placeholder="Username"><input id="lp" type="password" placeholder="PIN"><button class="btn g" onclick="login()">Masuk</button> <button class="btn w" onclick="closeM()">Batal</button>`)}
+modal(`<h3 style="color:#7c3aed">🔐 Admin </h3><br><input id="lu" placeholder="Username"><input id="lp" type="password" placeholder="PIN"><button class="btn g" onclick="login()">Masuk</button> <button class="btn w" onclick="closeM()">Batal</button>`)}
 function login(){const u=$('#lu').value.trim(),p=$('#lp').value.trim(),s=S.site;let a=null;
 if(u===s.main.u&&p===s.main.p)a={u,main:true};else if(s.admins.some(x=>x.u===u&&x.p===p))a={u,main:false};
 if(!a)return toast('Username atau PIN salah ❌');S.admin=a;sessionStorage.admin=JSON.stringify(a);closeM();if(!/^#\/tanaman/.test(location.hash))location.hash='#/guru';route()}
@@ -232,7 +232,7 @@ const back=(t,h='#/guru')=>`<a class="btn w" href="${h}">⬅️ Kembali</a><h2 s
 const fl=el=>{const q=el.value.toLowerCase();document.querySelectorAll('[data-n]').forEach(r=>r.style.display=r.dataset.n.includes(q)?'':'none')};
 const gc=(h,c,e,t)=>`<a class="gc" href="${h}"><i style="background:${c}">${e}</i>${t}</a>`;
 function panel(b,c){
-if(!S.admin)return'<div class="panel">Silakan masuk lewat tombol Mode Guru.</div>';
+if(!S.admin)return'<div class="panel">Silakan masuk lewat tombol Admin.</div>';
 const s=S.site,m=S.admin.main,a=s.about;
 if(b=='gambar')return back('🖼️ Gambar Beranda &amp; Logo')+`<div class="panel"><label class="l">Foto sekolah</label><input type="file" accept="image/*" onchange="setImg('photo',this)"><label class="l">Logo Smart Plant QR</label><input type="file" accept="image/*" onchange="setImg('logo',this)"></div>`;
 if(b=='jenis')return back('🏷️ Jenis Tanaman')+`<div class="panel">${s.types.map((t,i)=>`<div class="row">${esc(t)}<button class="btn r" onclick="delType(${i})">🗑️</button></div>`).join('')}<br><input id="nt" placeholder="Jenis baru, mis. Tanaman Air"><button class="btn g" onclick="addType()">➕ Tambah jenis</button></div>`;
@@ -242,7 +242,7 @@ return back('🌟 Aktivitas')+`<a class="btn g" href="#/guru/aktivitas/baru">➕
 if(b=='migrasi'&&CLD)return back('☁️ Pindahkan Foto')+`<div class="panel"><p>Memindahkan foto lama (yang tersimpan di database) ke Cloudinary agar aplikasi lebih ringan. Foto yang belum dipindahkan: <b>${pend()}</b>.</p><br><button class="btn g" id="mgb" onclick="migrate()">☁️ Mulai pindahkan</button><p id="mg" style="margin-top:12px;font-weight:600"></p></div>`;
 if(b=='tentang')return back('📖 Tentang Program')+`<div class="panel"><label class="l">Pengertian</label><textarea id="a1" rows="4">${esc(a.def)}</textarea><label class="l">Tujuan</label><textarea id="a2" rows="4">${esc(a.goal)}</textarea><label class="l">Hubungan dengan Adiwiyata</label><textarea id="a3" rows="4">${esc(a.adi)}</textarea><button class="btn g" onclick="saveAbout()">💾 Simpan</button></div>`;
 if(b=='admin'&&m)return back('👥 Admin &amp; Akun')+`<div class="panel"><label class="l">Username admin utama</label><input id="mu" value="${esc(s.main.u)}"><label class="l">PIN admin utama</label><input id="mp" value="${esc(s.main.p)}"><button class="btn" onclick="setMain()">Ubah</button><br><br><b style="font-size:13px">Admin biasa</b>${s.admins.map((x,i)=>`<div class="row">${esc(x.u)}<button class="btn r" onclick="delAdm(${i})">🗑️</button></div>`).join('')||'<p>Belum ada.</p>'}<br><input id="au" placeholder="Username admin baru"><input id="ap" placeholder="PIN admin baru"><button class="btn g" onclick="addAdm()">➕ Tambah admin</button></div>`;
-return `<div class="gh"><h2>👩‍🏫 Mode Guru</h2><p>Halo, <b>${esc(S.admin.u)}</b> · ${m?'Admin utama':'Admin'} · kelola konten Smart Plant QR di sini.</p></div><div class="gg">${gc('#/guru/gambar','#0ea5e9','🖼️','Gambar Beranda &amp; Logo')}${gc('#/guru/jenis','#8b5cf6','🏷️','Jenis Tanaman')}${gc('#/guru/info','#10b981','🌱','Info Tanaman')}${gc('#/guru/aktivitas','#14b8a6','🌟','Aktivitas')}${gc('#/guru/tentang','#f59e0b','📖','Tentang Program')}${m?gc('#/guru/admin','#ec4899','👥','Admin &amp; Akun'):''}${CLD?gc('#/guru/migrasi','#6366f1','☁️','Pindahkan Foto'):''}<a class="gc" href="#" onclick="logout();return false"><i style="background:#ef4444">🚪</i>Keluar</a></div>`}
+return `<div class="gh"><h2>👩‍🏫 Admin</h2><p>Halo, <b>${esc(S.admin.u)}</b> · ${m?'Admin utama':'Admin'} · kelola konten Smart Plant QR di sini.</p></div><div class="gg">${gc('#/guru/gambar','#0ea5e9','🖼️','Gambar Beranda &amp; Logo')}${gc('#/guru/jenis','#8b5cf6','🏷️','Jenis Tanaman')}${gc('#/guru/info','#10b981','🌱','Info Tanaman')}${gc('#/guru/aktivitas','#14b8a6','🌟','Aktivitas')}${gc('#/guru/tentang','#f59e0b','📖','Tentang Program')}${m?gc('#/guru/admin','#ec4899','👥','Admin &amp; Akun'):''}${CLD?gc('#/guru/migrasi','#6366f1','☁️','Pindahkan Foto'):''}<a class="gc" href="#" onclick="logout();return false"><i style="background:#ef4444">🚪</i>Keluar</a></div>`}
 
 const TAX=[['kingdom','Kingdom'],['divisi','Divisi'],['kelas','Kelas'],['ordo','Ordo'],['famili','Famili'],['genus','Genus'],['spesies','Spesies']];
 const taxForm=p=>`<label class="l">🧬 Taksonomi (isi yang diketahui saja)</label><div class="tx">${TAX.map(([k,t])=>`<div><small>${t}</small><input id="tx_${k}" value="${esc(p&&p.taksonomi&&p.taksonomi[k])}"></div>`).join('')}</div>`;
