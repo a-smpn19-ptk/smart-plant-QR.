@@ -148,7 +148,7 @@ if(JSON.stringify(d).length>900000)return toast('Ukuran foto terlalu besar, kura
 id?await API.updAct(id,d):await API.addAct(d);toast('Tersimpan ✅');await load();location.hash='#/guru/aktivitas'}
 async function delAct(id){if(!confirm('Hapus aktivitas ini?'))return;await API.delAct(id);toast('Dihapus');load()}
 
-const head=()=>`<header><div class="brand"><div class="logo">${S.site.logo?`<img src="${th(S.site.logo,150)}">`:'🌿'}</div><div><h1>Smart Plant QR</h1><small>SMPN 19 Kota Pontianak</small></div></div><button class="btn" onclick="guru()">${S.admin?'🔓':'🔐'} Mode Guru</button></header>`;
+const head=()=>`<header><div class="brand"><div class="logo">${S.site.logo?`<img src="${th(S.site.logo,150)}">`:'🌿'}</div><div><h1>Smart Plant QR</h1><small>SMPN 19 Kota Pontianak</small></div></div><button class="btn" onclick="guru()">${S.admin?'🔓':'🔐'} Admin</button></header>`;
 const card=p=>`<a class="card" href="#/tanaman/${p.id}"><img src="${th(p.foto,400)}" alt=""><div class="ci"><b>${esc(p.nama)}</b><i>${esc(p.ilmiah)}</i><span class="tag">${esc(p.jenis)}</span><div><small>🔢 ${p.jumlah||1} &nbsp; ❤️ ${p.likes||0} &nbsp; 👁️ ${p.views||0}</small></div></div></a>`;
 
 const fd=t=>t?new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
@@ -170,7 +170,7 @@ x.fillStyle='#64748b';x.font='italic 26px Poppins,sans-serif';x.fillText(p.ilmia
 x.font='22px Poppins,sans-serif';x.fillText('Smart Plant QR · SMPN 19 Kota Pontianak',340,775,620);
 c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='QR-'+(p.nama.replace(/[^\w]+/g,'-')||'tanaman')+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)},'image/jpeg',.95);toast('Mengunduh QR ✅')}
 const actCard=(a,c)=>`<div class="panel">${gal(a,c)}${c?((a.videos||[]).length?`<small>🎬 ${a.videos.length} video</small><br>`:''):(a.videos||[]).map(vid).join('')}<h3>${esc(a.judul)}</h3><small>📅 ${fd(a.tanggal)}</small><p class="${c?'cl':''}">${esc(a.desk)}</p></div>`;
-const actSec=()=>`<h3 style="margin:8px 0;color:#7c3aed">🌟 Aktivitas Adiwiyata</h3>${S.acts.length?sortA().slice(0,3).map(a=>actCard(a,1)).join('')+'<a class="btn g" href="#/aktivitas">Lihat semua aktivitas</a>':(S.actsReady?'<div class="panel">Belum ada aktivitas. Guru dapat menambahkannya lewat Mode Guru.</div>':'<div class="panel">⏳ Memuat aktivitas...</div>')}`;
+const actSec=()=>`<h3 style="margin:8px 0;color:#7c3aed">🌟 Aktivitas Adiwiyata</h3>${S.acts.length?sortA().slice(0,3).map(a=>actCard(a,1)).join('')+'<a class="btn g" href="#/aktivitas">Lihat semua aktivitas</a>':(S.actsReady?'<div class="panel">Belum ada aktivitas. Guru dapat menambahkannya lewat Admin.</div>':'<div class="panel">⏳ Memuat aktivitas...</div>')}`;
 const aktivitas=()=>`<h3 style="margin-bottom:8px;color:#7c3aed">🌟 Aktivitas Adiwiyata</h3>${S.acts.length?sortA().map(a=>actCard(a)).join(''):'<div class="panel">Belum ada aktivitas.</div>'}`;
 function home(){const n=S.plants.length,tot=S.plants.reduce((s,p)=>s+(p.jumlah||1),0),j=new Set(S.plants.map(p=>p.jenis)).size,fk=S.plants.filter(p=>p.fakta),f=fk.length?fk[Math.floor(Math.random()*fk.length)]:null;
 return `<div class="hero" style="${S.site.photo?`background-image:url(${th(S.site.photo,1000)})`:''}"><div><h2>yuk scan dan rawat tanaman di sekolah kita</h2></div></div>
